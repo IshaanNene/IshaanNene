@@ -32,4 +32,4 @@ def save(name, theme, w, h, title, body, css="", border=True):
     (ASSETS / f"{name}-{theme}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">'
         f'<title>{escape(title)}</title><style>{css}</style>'
-        + rect(1, 1, w - 2, h - 2, c["bg"], c["line"] if border else "none", 12) + body + "</svg>\n")
+        + rect(1, 1, w - 2, h - 2, c["bg"] if border else "none", c["line"] if border else "none", 12) + body + "</svg>\n")
