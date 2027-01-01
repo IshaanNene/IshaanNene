@@ -1,58 +1,196 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"><img src="assets/hero-light.svg" alt="Ishaan Nene. I build distributed systems, then try to break them. Animation: a five-node Raft cluster loses a follower, keeps committing, then catches it up." width="100%"></picture>
+# Ishaan Nene
 
-<p align="center">
-<a href="https://ishaannene.github.io/"><b>Portfolio</b></a> &nbsp;·&nbsp;
-<a href="https://www.linkedin.com/in/ishaan-nene-517247256"><b>LinkedIn</b></a> &nbsp;·&nbsp;
-<a href="mailto:ishaannene@gmail.com"><b>Email</b></a> &nbsp;·&nbsp;
-<a href="https://leetcode.com/ishaannene">LeetCode</a> &nbsp;·&nbsp;
-<a href="https://www.hackerrank.com/ishaannene">HackerRank</a> &nbsp;·&nbsp;
-<a href="https://www.kaggle.com/ishaannene28028">Kaggle</a> &nbsp;·&nbsp;
-<a href="https://www.instagram.com/ishaannene_">Instagram</a>
-</p>
+Software engineer working on distributed systems, infrastructure and developer tools, mostly in Go and Rust.
 
-## Selected systems
+[Portfolio](https://ishaannene.github.io/) · [LinkedIn](https://www.linkedin.com/in/ishaan-nene-517247256) · [Email](mailto:ishaannene@gmail.com)
 
-<table>
-<tr>
-<td width="50%"><a href="https://github.com/IshaanNene/ChronoScope"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/chronoscope-dark.svg"><img src="assets/chronoscope-light.svg" alt="Chronoscope: a Raft log inside a deterministic simulator. 18 bugs found, 16 fixed." width="100%"></picture></a></td>
-<td width="50%"><a href="https://github.com/IshaanNene/Jira"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/meridian-dark.svg"><img src="assets/meridian-light.svg" alt="Meridian: a multi-tenant Jira-style tracker built from 12 Rust services." width="100%"></picture></a></td>
-</tr>
-<tr>
-<td width="50%"><a href="https://github.com/IshaanNene/Kafka-as-a-Service"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kaas-dark.svg"><img src="assets/kaas-light.svg" alt="KaaS: a CLI, terminal UI and console for Kafka, in one Go binary." width="100%"></picture></a></td>
-<td width="50%"><a href="https://github.com/IshaanNene/AlekhinesCounter-Gambit"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/alekhine-dark.svg"><img src="assets/alekhine-light.svg" alt="Alekhine's Counter-Gambit: a distributed chess platform on Kubernetes." width="100%"></picture></a></td>
-</tr>
-<tr>
-<td width="50%"><a href="https://github.com/IshaanNene/DebugAssist"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/debugassist-dark.svg"><img src="assets/debugassist-light.svg" alt="DebugAssist: turns a crash report into a tested pull request." width="100%"></picture></a></td>
-<td width="50%"><a href="https://github.com/IshaanNene/StreamOps"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/streamops-dark.svg"><img src="assets/streamops-light.svg" alt="StreamOps: draw a Kafka pipeline and run it on Flink. In progress." width="100%"></picture></a></td>
-</tr>
-</table>
+## Open source
 
-## Decisions I'd defend in a design review
+### Merged
 
-| Problem | What I chose | What it costs |
-|---|---|---|
-| A consensus bug that shows up once in 200 runs | Put the network, disk, clocks and threads behind traits, driven by one seed, so [any failure replays exactly](https://github.com/IshaanNene/ChronoScope) | The log can never touch a real socket or clock directly |
-| A database write and its event must not disagree | [Transactional outbox](https://github.com/IshaanNene/Jira#architecture), then Kafka | Search and analytics are eventually consistent |
-| One forgotten `WHERE` clause leaks another tenant's data | Postgres [row-level security](https://github.com/IshaanNene/Jira#security-model), underneath the application code | Every query needs the tenant set first |
-| A sink fails halfway through a copy | [Acknowledge the source](https://github.com/IshaanNene/Kafka-as-a-Service) only after every sink has written | At-least-once delivery, so duplicates are possible |
-| An AI agent that can open PRs and roll back flags | [Code picks the next step](https://github.com/IshaanNene/DebugAssist), and a policy gate checks every write | Less flexible than a free-running agent |
+**[Caddy](https://github.com/caddyserver/caddy)**: web server with automatic HTTPS, in Go
+
+- Stopped the reverse proxy from forwarding trailers that bypass header checks, in both directions ([#8599](https://github.com/caddyserver/caddy/pull/8599))
+- Kept gRPC streams and HTTP tunnels alive when the client is idle but still receiving the response ([#8602](https://github.com/caddyserver/caddy/pull/8602))
+- Made request matchers run in a fixed order, so configs no longer behave differently after a reload ([#8604](https://github.com/caddyserver/caddy/pull/8604))
+- Let TLS sites load on networks that have no HTTP/3 support, instead of failing the whole config ([#8600](https://github.com/caddyserver/caddy/pull/8600))
+- Fixed config comparison in the integration test helpers ([#8601](https://github.com/caddyserver/caddy/pull/8601))
+
+**[Grafana Alloy](https://github.com/grafana/alloy)**: OpenTelemetry Collector distribution, in Go
+
+- Replaced a crash on an invalid `sync_period` with a config error ([#8084](https://github.com/grafana/alloy/pull/8084))
+
+**[Actual Budget](https://github.com/actualbudget/actual)**: local-first finance app, in TypeScript
+
+- Made the schedule menu say which date will be skipped ([#10162](https://github.com/actualbudget/actual/pull/10162))
+- Documented how to track lending and borrowing ([#10163](https://github.com/actualbudget/actual/pull/10163))
+
+**[Nora](https://github.com/solomon2773/nora)**: self-hosted control plane for AI agents
+
+- Budgets and costs: alerts that fire again after spend falls ([#530](https://github.com/solomon2773/nora/pull/530)), and totals that are rounded once ([#548](https://github.com/solomon2773/nora/pull/548))
+- API: test events sent only through the rule being tested ([#547](https://github.com/solomon2773/nora/pull/547)), and prompts validated when a schedule is updated ([#549](https://github.com/solomon2773/nora/pull/549))
+- CLI: working agent lifecycle commands ([#528](https://github.com/solomon2773/nora/pull/528)), no dropped events in `monitoring tail` ([#529](https://github.com/solomon2773/nora/pull/529)), version IDs ([#550](https://github.com/solomon2773/nora/pull/550)) and `--help` ([#551](https://github.com/solomon2773/nora/pull/551))
+- Admin: queue and health pages in four more languages ([#531](https://github.com/solomon2773/nora/pull/531))
+
+**[ACM PESU ECC](https://github.com/acmpesuecc)**: digital logic exercises, October 2023
+
+- Counters ([#5](https://github.com/acmpesuecc/3_bit_up/pull/5), [#6](https://github.com/acmpesuecc/3_bit_up/pull/6), [#7](https://github.com/acmpesuecc/3_bit_up/pull/7)), a seven-segment display ([#5](https://github.com/acmpesuecc/7_seg_display/pull/5)) and state machines ([#5](https://github.com/acmpesuecc/fsm_1/pull/5))
+
+### Approved, waiting to merge
+
+- **[Apache Pulsar](https://github.com/apache/pulsar)**: retry limits and dead-letter topics for Go functions ([#30246](https://github.com/apache/pulsar/pull/30246)), and configurable SSH access in the AWS Terraform deployment ([#30248](https://github.com/apache/pulsar/pull/30248))
+- **[Kyverno](https://github.com/kyverno)**: policies that block CRI socket parent directories ([#1801](https://github.com/kyverno/policies/pull/1801)) and wildcard access to `nodes/proxy` ([#1800](https://github.com/kyverno/policies/pull/1800)), restored legacy policy behavior ([#1799](https://github.com/kyverno/policies/pull/1799)), a Helm values schema ([#135](https://github.com/kyverno/api/pull/135)), and docs ([#134](https://github.com/kyverno/api/pull/134), [#2413](https://github.com/kyverno/website/pull/2413), [#2415](https://github.com/kyverno/website/pull/2415))
+
+### In review
+
+69 pull requests across 21 repositories as of January 1, 2027, including 8 drafts. Projects include Apache Airflow, Apache Iceberg, DuckDB, Qdrant, Grafana, Loki, Langfuse and LiteLLM. [See the live list](https://github.com/search?q=author%3AIshaanNene+is%3Apr+is%3Aopen+-user%3AIshaanNene&type=pullrequests).
 
 <details>
-<summary><b>The bug I learned the most from: one missing <code>fsync</code></b></summary>
-<br>
+<summary>All pull requests in review</summary>
 
-My write-ahead log splits into segments. Its durability barrier synced only the **active** segment, so when a batch crossed into a new one, the entries left in the old segment were still in the page cache. The node reported them as durable anyway, and they counted toward a quorum.
+**[Dify](https://github.com/langgenius/dify)**
 
-After a crash, 455 entries were gone and a committed entry was overwritten. It surfaced thousands of events later, as two replicas that disagreed.
+- Resolve TTS, plugin compatibility, database error, workflow and permission bugs ([#49972](https://github.com/langgenius/dify/pull/49972))
+- Separate Backstage form approval and repair stream, credential and media controls ([#49974](https://github.com/langgenius/dify/pull/49974))
 
-The simulator had already hit it under two other names, CS-009 and CS-012, before I found the shared cause. Both seeds are now regression tests. [Read the full bug ledger](https://github.com/IshaanNene/ChronoScope/blob/main/BUGS.md), including the two that are still open.
+**[PyTorch](https://github.com/pytorch/pytorch)**
+
+- Raise an error for an invalid UntypedStorage allocator ([#211260](https://github.com/pytorch/pytorch/pull/211260), draft)
+
+**[Caddy](https://github.com/caddyserver/caddy)**
+
+- Rewrite: keep characters that are allowed in a path ([#8605](https://github.com/caddyserver/caddy/pull/8605))
+
+**[Grafana](https://github.com/grafana/grafana)**
+
+- Server: Use https in the root URL when the protocol is h2 ([#141293](https://github.com/grafana/grafana/pull/141293))
+- PublicDashboards: Hide the time picker when the dashboard has no timepicker settings ([#141294](https://github.com/grafana/grafana/pull/141294))
+- Swagger: Include the sub-path in requests and curl commands ([#141295](https://github.com/grafana/grafana/pull/141295))
+
+**[LiteLLM](https://github.com/BerriAI/litellm)**
+
+- Send the failure hook's replacement error on /v1/messages ([#62896](https://github.com/BerriAI/litellm/pull/62896))
+- Keep session and trace ids on router log lines between attempts ([#62897](https://github.com/BerriAI/litellm/pull/62897))
+- Treat a model registered without a price as unmapped ([#62898](https://github.com/BerriAI/litellm/pull/62898))
+- Run content policy fallbacks for streams filtered before any output ([#62899](https://github.com/BerriAI/litellm/pull/62899), draft)
+- Pin prompt cache affinity for configured injection points ([#62900](https://github.com/BerriAI/litellm/pull/62900), draft)
+
+**[LibreChat](https://github.com/LibreChat-AI/LibreChat)**
+
+- Name Nested Fields and Broken Rules in Tool Validation Feedback ([#22358](https://github.com/LibreChat-AI/LibreChat/pull/22358), draft)
+
+**[Apache Airflow](https://github.com/apache/airflow)**
+
+- Allow ExternalTaskSensor to wait for a templated logical date ([#80277](https://github.com/apache/airflow/pull/80277))
+- Support a custom CA certificate in Kubernetes connections ([#80278](https://github.com/apache/airflow/pull/80278))
+- Allow creating Dataproc clusters from an exported YAML config ([#80279](https://github.com/apache/airflow/pull/80279))
+- Document passing Spark arguments when triggering a Dag ([#80280](https://github.com/apache/airflow/pull/80280))
+- Support building Breeze images behind a proxy ([#80281](https://github.com/apache/airflow/pull/80281))
+
+**[DuckDB](https://github.com/duckdb/duckdb)**
+
+- Detect conflicts between CREATE INDEX and concurrent renames ([#31175](https://github.com/duckdb/duckdb/pull/31175))
+
+**[Langfuse](https://github.com/langfuse/langfuse)**
+
+- Resolve a batch of small open issues in web, worker and CI ([#22971](https://github.com/langfuse/langfuse/pull/22971))
+- Keep created_at when a dataset item is updated ([#23150](https://github.com/langfuse/langfuse/pull/23150))
+- Keep sandbox file tools and output within bounds ([#23151](https://github.com/langfuse/langfuse/pull/23151))
+- Filter models, score configs and annotation queues by name ([#23152](https://github.com/langfuse/langfuse/pull/23152))
+
+**[Qdrant](https://github.com/qdrant/qdrant)**
+
+- Don't re-evaluate filters on persisted segments in edge WAL replay ([#12470](https://github.com/qdrant/qdrant/pull/12470))
+- Don't hold the update lock while waiting for the update queue ([#12471](https://github.com/qdrant/qdrant/pull/12471))
+- Reject empty inference model names in gRPC ([#12472](https://github.com/qdrant/qdrant/pull/12472))
+
+**[Actual Budget](https://github.com/actualbudget/actual)**
+
+- Make keyboard shortcuts follow the active keyboard layout ([#10161](https://github.com/actualbudget/actual/pull/10161))
+- Fix number fields in budget automations not clearing or saving ([#10204](https://github.com/actualbudget/actual/pull/10204))
+- Fix "Revert" not downloading the budget again in the mobile apps ([#10209](https://github.com/actualbudget/actual/pull/10209))
+
+**[Grafana Loki](https://github.com/grafana/loki)**
+
+- Keep the index store writable when target all is combined with other targets ([#27366](https://github.com/grafana/loki/pull/27366))
+- Load the other rule files when a local rule file is invalid ([#27367](https://github.com/grafana/loki/pull/27367))
+- Explain that tailing does not support multiple tenants ([#27368](https://github.com/grafana/loki/pull/27368))
+- Keep a customized systemd unit on package upgrade ([#27369](https://github.com/grafana/loki/pull/27369))
+- Allow a stream retention period of 0 to keep streams forever ([#27370](https://github.com/grafana/loki/pull/27370))
+- Do not require a compactor address when retention is disabled ([#27375](https://github.com/grafana/loki/pull/27375))
+
+**[Apache Pulsar](https://github.com/apache/pulsar)**
+
+- Support AUTO_PRODUCE_BYTES on topics with a non-record JSON or Avro schema ([#30245](https://github.com/apache/pulsar/pull/30245), draft)
+- Use the default client memory limit in the WebSocket proxy when none is configured ([#30247](https://github.com/apache/pulsar/pull/30247), draft)
+
+**[Grafana Pyroscope](https://github.com/grafana/pyroscope)**
+
+- Accept bracketed IPv6 instance addresses ([#6305](https://github.com/grafana/pyroscope/pull/6305))
+- Allow configuring the S3 STS endpoint ([#6306](https://github.com/grafana/pyroscope/pull/6306))
+- Support setting loadBalancerIP ([#6307](https://github.com/grafana/pyroscope/pull/6307))
+- Scrape godeltaprof profiles with the bundled Alloy ([#6308](https://github.com/grafana/pyroscope/pull/6308))
+- Recover from panics in request goroutines ([#6309](https://github.com/grafana/pyroscope/pull/6309))
+- Describe how the profile ID is handled ([#6352](https://github.com/grafana/pyroscope/pull/6352))
+
+**[Apache Iceberg](https://github.com/apache/iceberg)**
+
+- Nessie: Escape namespace names in the listNamespaces filter ([#19786](https://github.com/apache/iceberg/pull/19786))
+- BigQuery: Retry connection failures wrapped in RuntimeIOException ([#19787](https://github.com/apache/iceberg/pull/19787))
+- API: Bind comparisons beyond the int and long range to false ([#19788](https://github.com/apache/iceberg/pull/19788))
+- Spark: Report column stats when plan stats are enabled ([#19789](https://github.com/apache/iceberg/pull/19789))
+- Docs: Document the default Apache HTTP client max connections ([#19790](https://github.com/apache/iceberg/pull/19790))
+- Dell: Fix stale position after seeking back in ECS input stream ([#19792](https://github.com/apache/iceberg/pull/19792))
+
+**[BentoML](https://github.com/bentoml/BentoML)**
+
+- Improve worker reliability, load balancing, batching and log export ([#5919](https://github.com/bentoml/BentoML/pull/5919))
+
+**[Grafana Tempo](https://github.com/grafana/tempo)**
+
+- Flip ordering operator when the static is on the left ([#8723](https://github.com/grafana/tempo/pull/8723))
+
+**[Grafana Alloy](https://github.com/grafana/alloy)**
+
+- Honor convertClassicHistogramsToNHCB on ServiceMonitor and PodMonitor ([#8082](https://github.com/grafana/alloy/pull/8082))
+- Reject argument and export blocks inside the template block ([#8083](https://github.com/grafana/alloy/pull/8083))
+- Keep tailing containers when relabeling removes internal labels ([#8096](https://github.com/grafana/alloy/pull/8096))
+- Return a config error instead of crashing when sync_interval is not positive ([#8097](https://github.com/grafana/alloy/pull/8097))
+- Use the MetricsReceiver name when explaining capsules ([#8098](https://github.com/grafana/alloy/pull/8098))
+- Correct the TLS version format in the tls blocks ([#8099](https://github.com/grafana/alloy/pull/8099))
+- Describe tls_config from the point of view of the listener ([#8100](https://github.com/grafana/alloy/pull/8100))
+- Return a config error instead of crashing when refresh_interval is not positive ([#8105](https://github.com/grafana/alloy/pull/8105))
+- Keep disabled follow_redirects and enable_http2 when converting http_sd_configs ([#8106](https://github.com/grafana/alloy/pull/8106))
+
+**[Microcks](https://github.com/microcks/microcks)**
+
+- Resolve XmlSlurper and XmlParser in Groovy scripts without import ([#2499](https://github.com/microcks/microcks/pull/2499))
+
+**[Kyverno docs](https://github.com/kyverno/website)**
+
+- Add a page on Kyverno's external dependencies ([#2414](https://github.com/kyverno/website/pull/2414))
+
+**[Borrowd](https://github.com/borrowd/borrowd)**
+
+- Move notification preference helpers into their own module ([#726](https://github.com/borrowd/borrowd/pull/726))
+- Notify users when they earn a badge ([#727](https://github.com/borrowd/borrowd/pull/727))
+- Escape translated text in HTML and component attributes ([#728](https://github.com/borrowd/borrowd/pull/728))
+- Match plurals, synonyms and typos in item search ([#729](https://github.com/borrowd/borrowd/pull/729))
+- Add E2E coverage for messaging ([#730](https://github.com/borrowd/borrowd/pull/730))
+- Add E2E coverage for signup and onboarding ([#743](https://github.com/borrowd/borrowd/pull/743), draft)
+- Save daily results of the analytics queries ([#744](https://github.com/borrowd/borrowd/pull/744), draft)
 
 </details>
 
-## Activity
+## Projects
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img src="assets/activity-light.svg" alt="Weekly GitHub contributions over the last 12 months" width="100%"></picture>
+| Project | What it is | Result |
+|---|---|---|
+| [Chronoscope](https://github.com/IshaanNene/ChronoScope) | Raft log in Rust, tested in a deterministic simulator | Found [18 consensus and storage bugs](https://github.com/IshaanNene/ChronoScope/blob/main/BUGS.md), 16 fixed; simulates 3,282x faster than real time |
+| [Meridian](https://github.com/IshaanNene/Jira) | Multi-tenant issue tracker: 12 Rust services, Postgres row-level security, Kafka | 2,959 reads/s on one laptop |
+| [KaaS](https://github.com/IshaanNene/Kafka-as-a-Service) | CLI, terminal UI and web console for Kafka, in one Go binary | Chaos-tested against real brokers |
+| [Alekhine's Counter-Gambit](https://github.com/IshaanNene/AlekhinesCounter-Gambit) | Distributed chess platform in Go and Erlang, on Kubernetes | About 18,800 reads/s; moves at 15 ms p95 |
+| [DebugAssist](https://github.com/IshaanNene/DebugAssist) | Agent that turns a crash report into a tested pull request | Correct fix in 11 of 15 runs on real open-source bugs |
+| [StreamOps](https://github.com/IshaanNene/StreamOps) | Visual editor for Kafka pipelines that run on Flink | In progress: 3 of 7 milestones built |
 
-<sub>Performance figures come from each project's own load tests. The graphics are generated by <a href="scripts">scripts</a> in this repo, and the activity card refreshes daily.</sub>
-
-Off the keyboard, I play guitar.
+Performance figures come from each project's own load tests.
